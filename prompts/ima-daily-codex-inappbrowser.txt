@@ -1,6 +1,6 @@
 在 /Users/leon/Stock/investment-research-reports 执行「Codex 内置浏览器代发短摘要」。使用本提示即明确要求主对话直接操作 Codex 内置浏览器，不使用子任务：本次实践中子任务的浏览器环境与主对话隔离，无法接管主对话的已有标签，不应因此新建标签或切换浏览器。
 
-先完整读取 AGENTS.md、docs/ima-daily-summary-runbook.md、config/ima-daily-summary.json 和 .agents/skills/@tencent-adm/ima-skills/SKILL.md，按任务读取 knowledge-base/GUIDE.md。遵守 Runbook 的索引、批次、证据、停止条件、下载和临时文件规则。Cursor 专属的子任务、CDP、锁和坐标操作不适用于 Codex；使用当前可用的 Codex 浏览器工具及其操作说明。不开发页面，不使用旧的 ima-daily-summary next/ingest，不提交 Git，不启动文本编辑器。
+先完整读取 AGENTS.md、docs/ima-daily-summary-runbook.md、config/ima-daily-summary.json 和 .agents/skills/@tencent-adm/ima-skills/SKILL.md，按任务读取 knowledge-base/GUIDE.md。遵守 Runbook 的索引、批次、证据、停止条件、下载和临时文件规则。Cursor 专属的子任务、CDP、锁和坐标操作不适用于 Codex；使用当前可用的 Codex 浏览器工具及其操作说明。不开发页面，不使用旧的 ima-daily-summary next/ingest，不启动文本编辑器。运行开始前记录 Git 状态，以便结束时区分本次产物和已有改动。
 
 开始前取得用户指定的日期（一天或多天）和 Codex 内置浏览器已打开的 IMA 页面 URL。若缺少任一项，在聊天里用一个可复制的 text 代码块给出完整的两行回复，提示用户直接复制回传或修改后回传。第一行写“1. ”加运行当天在 Asia/Shanghai 的实际八位日期（YYYYMMDD），第二行写“2. ”加 config/ima-daily-summary.json 中 browser_url 的完整纯文本地址。用户已给出的项按原值填入，只为缺项使用默认值。代码块只含这两行，展示后等待用户回复。
 
@@ -16,4 +16,4 @@ Codex 浏览器回答传输经验（2026-10-29 已完成实测）：在浏览器
 
 登录失效、全局限流或 IMA 资料获取额度拒绝立即停止。指定日期全部摘要导入后，对每个日期运行 node scripts/ima-daily-summary.cjs finalize --date YYYYMMDD；然后按 Runbook 第 7 节调用 sync-kb-pdfs.cjs download-queue，多日先统一 P0、再 P1、再 P2，同优先级按日期先后，每次带 --daily-budget 30 --quota-probe-extra 1，共用执行日额度。第 31 次、额度拒绝、登录失效或全局限流立即停止后续下载。用户明确说暂不下载则跳过下载；不得擅自超额。摘要仅用于路由和筛选，正式数字及证据须回到本地 PDF 核对。
 
-结束时核对状态、排序队列和下载账本，简报处理量、排序分布、下载数量与额度用量、失败原因和剩余候选。不得提交 Git，除非用户另行明确要求。
+结束时核对状态、排序队列和下载账本。本提示明确授权每次每日任务结束后自动 Git commit，无需再次确认；此授权适用于本提示，即使配置的 auto_git_commit 为 false 或 Runbook 中要求另行授权也照此执行。只暂存和提交可确认属于本次任务的日期产物、受影响的月度页面与检索索引、导航和新增 PDF；排除运行前已有的无关改动、.env 和 manifests/tmp-* 临时文件。对包含运行前已有改动的共享文件，只有能准确隔离本次改动时才部分暂存，否则留待报告，不覆盖或纳入已有改动。提交前运行 git diff --cached --check 并核对暂存范围；无可提交改动则跳过。简报处理量、排序分布、下载数量与额度用量、失败原因、剩余候选、commit hash 及未能安全提交的文件。

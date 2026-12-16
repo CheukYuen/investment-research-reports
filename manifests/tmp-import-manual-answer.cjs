@@ -119,7 +119,7 @@ for (const block of blocks) {
     research_subject: idx.title.replace(/\.pdf$/i, ''),
     executive_summary: block.summary,
     prompt_version: 'ima-manual-short-summary-v1',
-    model_version: 'ima-web-deepseek-v4-flash',
+    model_version: process.env.IMA_MODEL_VERSION || 'ima-web-deepseek-v4-flash',
     generated_at: new Date().toISOString(),
     raw_answer: `文件名\n${block.title}\n核心摘要\n${block.summary}`,
   };
