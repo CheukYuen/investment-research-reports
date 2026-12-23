@@ -1,6 +1,10 @@
 # IMA 每日摘要、正文排序与下载候选 Runbook
 
-## 当前入口：Cursor InAppBrowser 代发（2026-09-17 起）
+## Codex 每日自动任务
+
+按 `prompts/ima-daily-codex-inappbrowser.txt` 运行。启动时固定本机当地当天日期，读取配置的 `browser_url`，复用匹配标签或直接打开该地址。无需用户提供日期或链接。仅处理该日，按短摘要流程导入、排序和执行第 7 节下载。按 `auto_git_commit` 自动提交本次产物到本地，不推送。下方 Cursor 的手动启动要求和旧版两日流程不适用于此入口。
+
+## Cursor InAppBrowser 代发（2026-09-17 起）
 
 可复制的定时任务 Prompt 在 `prompts/ima-daily-cursor-inappbrowser.txt`。代理只操作 Cursor 内置 Browser 里已经打开的那个 IMA 页面：开始前只问指定日期和该页 URL，用标签列表按 URL 选中它，不新开页面、不自己跳转。没拿到这两项之前不看浏览器、不发送提问。手动粘贴用的 Prompt 在 `prompts/ima-daily-manual-print.txt`，那一条不控制 Browser。不开发操作页面，不提交 Git，也不走下文保留的旧 Browser/App `next`/`ingest` 全自动路径。指定日期摘要全部导入后直接执行 `finalize` 正文排序并按第 7 节额度规则下载，不再等待单独指令；Git 提交仍需用户明确要求。
 
@@ -32,7 +36,7 @@ node scripts/ima-manual-prompts.cjs --date YYYYMMDD
 
 短摘要沿用 `executive_summary`、`summary_role=routing_candidate` 和现有排序、查询产物，不要求扩写或虚构缺失字段。手动 Prompt 不建立 `planned` 批次。IMA 回答由代理从 InAppBrowser 抽取后，须按日期索引核对文件名，并通过现有 `report-summaries.cjs record` 接口逐篇保存合法结构化记录；不要直接调用依赖旧批次的 `ima-daily-summary.cjs ingest`，不要按顺序猜配标题或自行编造摘要。未匹配项保持待补。指定日期摘要全部导入后直接执行 `finalize` 排序并按既有证据、额度和断点规则统一下载，不再等待单独指令；Git 提交仍等待用户明确要求。
 
-当前 `auto_download=false`、`auto_git_commit=false`。下文描述的全自动路径仅供用户明确要求恢复时参考；其中旧默认值不能覆盖当前配置。
+当前 `auto_download=false`、`auto_git_commit=true`。下文描述的全自动路径仅供用户明确要求恢复时参考；其中旧默认值不能覆盖当前配置。
 
 执行硬约束：整个每日流程不得启动、激活或使用 Sublime Text、TextEdit 或其他文本编辑器，包括查看 Prompt、保存回答、检查临时文件和处理失败。不要用 `open`、`open -a`、`subl`、文件双击或“用默认应用打开”等方式打开文本文件。临时文件只通过程序直接读写，不在 GUI 中打开；复制或写入失败也不解除此限制。
 
@@ -120,7 +124,7 @@ IMA 摘要的角色固定为 `routing_candidate`：它只用于主题路由、PD
 - `daily_budget`：普通下载额度为 30，跨同一天续跑累计；
 - `download_priorities`：默认 `P0,P1,P2`，按 P0、P1、P2 顺序消费额度；
 - `quota_probe_extra`：默认 1，普通额度用满后只探测第 31 篇一次；
-- `auto_git_commit`：是否由每日自动任务窄提交本次产物；当前仓库配置为 `false`。
+- `auto_git_commit`：是否由每日自动任务窄提交本次产物；当前仓库配置为 `true`。
 
 ## 2. 每日文件
 
@@ -339,4 +343,4 @@ node scripts/sync-kb-pdfs.cjs download-queue \
 
 只有用户在当前任务中明确要求解除 30+1 停止条件并继续下载时，才允许人工追加 `--allow-over-quota`。该参数不得写入每日自动任务配置，也不得由自动任务自行推断。启用后，超额真实尝试必须以 `quota_slot=override` 逐篇写入 `download-attempts.jsonl`；仍须按 queue 顺序下载，并在 IMA 获取上限、登录失效或全局限流时立即停止。
 
-Git 自动提交由 `auto_git_commit` 决定。为 `true` 时，自动任务只可暂存本次处理的当天及昨日日期产物、受影响的月度页面/检索索引、导航和本次新增下载，运行 `git diff --cached --check` 后创建窄提交。不得提交 `.env`、其他旧日期未跟踪文件或运行前已有的无关改动。
+Git 自动提交由 `auto_git_commit` 决定。为 `true` 时，自动任务只可暂存本次处理的日期产物、对应的总索引和下载账本增量、受影响的月度页面/检索索引、导航和本次新增下载，运行 `git diff --cached --check` 后创建窄提交。不得提交 `.env`、其他旧日期未跟踪文件或运行前已有的无关改动。

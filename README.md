@@ -4,7 +4,11 @@
 
 这是一个 AI Workspace（上游数据源），不是传统应用程序。知识库访问与 PDF 下载通过 `ima-skill` + `scripts/sync-kb-pdfs.cjs` 完成，并保持 ima 中的原始目录结构和文件名。
 
-## 当前日常操作：Cursor InAppBrowser 代发摘要
+## Codex 每日浏览器摘要
+
+[定时任务提示词](prompts/ima-daily-codex-inappbrowser.txt)使用本机当天日期和配置中的知识库地址，自动打开或复用内置浏览器标签。完成摘要、排序及按额度下载后，自动在本地提交本次产物，不推送。
+
+## Cursor InAppBrowser 代发摘要
 
 定时任务 Prompt 在 [prompts/ima-daily-cursor-inappbrowser.txt](prompts/ima-daily-cursor-inappbrowser.txt)。开始前只问两件事：指定日期，以及 Cursor 内置 Browser 里已经打开的 IMA 页面 URL。代理按这个 URL 选中已有标签，只操作这一页，逐批发送短摘要提问（每批最多25篇），抽取回答并导入。完整步骤见 [Runbook](docs/ima-daily-summary-runbook.md)。不开发操作页面，Git 提交仍需明确要求。
 
