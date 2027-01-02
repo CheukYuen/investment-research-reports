@@ -180,7 +180,7 @@ ima_api "openapi/note/v1/search_note" '{"search_type": 1, "query_info": {"conten
 ## 注意事项
 
 - `folder_id` 不可为 `"0"`，根目录 ID 格式为 `user_list_{userid}`（从 `folder_type=1` 的笔记本条目获取）
-- 笔记内容有大小上限，超过时返回 `100009`，可拆分为多次 `append_doc` 写入
+- 单篇笔记有规模上限（`P > 5,000` 且 `S > 4 MB`，或 `P > 10,000` / `S > 7 MB`），超限时返回 `210009`（内部码 `100009`）；**不要重试或继续 `append_doc` 到同一篇笔记**，应改为拆分为多篇新笔记（`import_doc`）承接
 - 展示笔记列表时只展示标题、摘要和修改时间，不要主动展示正文
 - 时间字段是 Unix 毫秒时间戳，展示时转为可读格式
 - 返回数据为嵌套结构：搜索结果取 `SearchNoteInfo[].note_book_info.note_id`，笔记本列表取 `NoteFolderInfo[].folder_id`，笔记列表取 `NoteBookInfo[].note_id`，注意按层级解析
@@ -196,7 +196,7 @@ ima_api "openapi/note/v1/search_note" '{"search_type": 1, "query_info": {"conten
 | 100005 | 无权限                 | 确认操作的是用户自己的笔记   |
 | 100006 | 笔记已删除             | 告知用户该笔记不存在         |
 | 100008 | 版本冲突               | 重新获取内容后再操作         |
-| 100009 | 超过大小限制           | 拆分为多次 `append_doc` 写入 |
+| 210009 / 100009 | 单篇笔记超过最大限制   | **停止重试**，不要继续 `append_doc` 同一篇笔记；提示用户并改为拆分到多篇新笔记（`import_doc`） |
 | 310001 | 笔记本不存在           | 检查 `folder_id` 是否正确    |
 | 20002  | apiKey超过最大限频     |
 | 20004  | apikey 鉴权失败        | 检查凭证配置是否正确         |
